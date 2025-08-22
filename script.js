@@ -32,8 +32,8 @@ function toPlotCoords(x, y) {
 function drawPlot() {
   ctx.clearRect(0, 0, size, size);
   // Draw grid
-  ctx.strokeStyle = '#eee';
-  for (let i = axisMin; i <= axisMax; i += gridStep) {
+  x: Math.floor(Math.random() * 11),
+  y: Math.floor(Math.random() * 11)
     let c = toCanvasCoords(i, axisMin);
     ctx.beginPath();
     ctx.moveTo(c.x, 0);
@@ -44,13 +44,13 @@ function drawPlot() {
     ctx.lineTo(size, c.y);
     ctx.stroke();
   }
-  // Draw axes
-  ctx.strokeStyle = '#333';
+  dot.x = Math.max(axisMin, Math.min(axisMax, Math.round(plot.x)));
+  dot.y = Math.max(axisMin, Math.min(axisMax, Math.round(plot.y)));
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, size);
   ctx.lineTo(size, size);
-  ctx.moveTo(0, 0);
+  if (dot.x === target.x && dot.y === target.y) {
   ctx.lineTo(0, size);
   ctx.stroke();
   ctx.lineWidth = 1;
