@@ -29,40 +29,54 @@ function toPlotCoords(x, y) {
   };
 }
 
+
 function drawPlot() {
   ctx.clearRect(0, 0, size, size);
-  // Draw grid
-  x: Math.floor(Math.random() * 11),
-  y: Math.floor(Math.random() * 11)
+  // Draw grid lines and labels
+  ctx.strokeStyle = '#eee';
+  ctx.fillStyle = '#333';
+  ctx.font = '12px Arial';
+  for (let i = axisMin; i <= axisMax; i += gridStep) {
     let c = toCanvasCoords(i, axisMin);
+    // Vertical grid lines
     ctx.beginPath();
     ctx.moveTo(c.x, 0);
     ctx.lineTo(c.x, size);
     ctx.stroke();
+    // x-axis labels
+    ctx.fillText(i, c.x - 6, size - 6);
+    // Horizontal grid lines
+    c = toCanvasCoords(axisMin, i);
     ctx.beginPath();
     ctx.moveTo(0, c.y);
     ctx.lineTo(size, c.y);
     ctx.stroke();
+    // y-axis labels
+    if (i !== 0) ctx.fillText(i, 2, c.y + 4);
   }
-  dot.x = Math.max(axisMin, Math.min(axisMax, Math.round(plot.x)));
-  dot.y = Math.max(axisMin, Math.min(axisMax, Math.round(plot.y)));
+  // Draw axes
+  ctx.strokeStyle = '#333';
   ctx.lineWidth = 2;
+  // x-axis
   ctx.beginPath();
   ctx.moveTo(0, size);
   ctx.lineTo(size, size);
-  if (dot.x === target.x && dot.y === target.y) {
+  ctx.stroke();
+  // y-axis
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
   ctx.lineTo(0, size);
   ctx.stroke();
   ctx.lineWidth = 1;
-  // Draw target
+  // Draw target point
   let t = toCanvasCoords(target.x, target.y);
   ctx.fillStyle = 'red';
   ctx.beginPath();
   ctx.arc(t.x, t.y, dotRadius, 0, 2 * Math.PI);
   ctx.fill();
   ctx.font = '14px Arial';
-  ctx.fillText(`Target (${target.x.toFixed(1)}, ${target.y.toFixed(1)})`, t.x + 12, t.y - 12);
-  // Draw dot
+  ctx.fillText(`Target (${target.x}, ${target.y})`, t.x + 12, t.y - 12);
+  // Draw draggable dot
   let d = toCanvasCoords(dot.x, dot.y);
   ctx.fillStyle = 'blue';
   ctx.beginPath();
@@ -71,32 +85,6 @@ function drawPlot() {
   ctx.strokeStyle = '#222';
   ctx.stroke();
 }
-
-drawPlot();
-
-canvas.addEventListener('mousedown', (e) => {
-  let rect = canvas.getBoundingClientRect();
-  let mx = e.clientX - rect.left;
-  let my = e.clientY - rect.top;
-  let d = toCanvasCoords(dot.x, dot.y);
-  if (Math.hypot(mx - d.x, my - d.y) < dotRadius + 2) {
-    dragging = true;
-    offset.x = mx - d.x;
-    offset.y = my - d.y;
-  }
-});
-
-canvas.addEventListener('mousemove', (e) => {
-  if (!dragging) return;
-  let rect = canvas.getBoundingClientRect();
-  let mx = e.clientX - rect.left - offset.x;
-  let my = e.clientY - rect.top - offset.y;
-  let plot = toPlotCoords(mx, my);
-  // Clamp to bounds
-  dot.x = Math.max(axisMin, Math.min(axisMax, plot.x));
-  dot.y = Math.max(axisMin, Math.min(axisMax, plot.y));
-  drawPlot();
-});
 
 canvas.addEventListener('mouseup', () => {
   dragging = false;
